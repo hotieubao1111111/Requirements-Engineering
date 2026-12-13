@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070b18">
+<title>Requirements Engineering Quiz</title>
+<style>
+:root{
+ --bg:#070b18;--panel:rgba(13,22,43,.82);--panel2:rgba(20,34,62,.82);
+ --text:#eef5ff;--muted:#9aaccb;--line:rgba(111,151,219,.22);
+ --blue:#65d5ff;--green:#42e6b1;--red:#ff718e;--yellow:#f8d477;
+ --glow:0 0 34px rgba(52,168,255,.13)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;min-height:100vh;color:var(--text);
+ background:
+  radial-gradient(ellipse at 14% 8%,rgba(0,203,255,.16),transparent 31%),
+  radial-gradient(ellipse at 88% 18%,rgba(115,75,255,.19),transparent 30%),
+  radial-gradient(ellipse at 50% 100%,rgba(0,255,190,.08),transparent 34%),
+  linear-gradient(135deg,#070b18 0%,#0a1022 48%,#080d1c 100%);
+ background-attachment:fixed;
+ font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+ position:relative;overflow-x:hidden
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.23;
+ background-image:linear-gradient(rgba(102,163,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(102,163,255,.09) 1px,transparent 1px);
+ background-size:48px 48px;
+ mask-image:linear-gradient(to bottom,black,transparent 82%)
+}
+body:after{
+ content:"";position:fixed;width:420px;height:420px;right:-210px;top:42%;
+ border:1px solid rgba(74,197,255,.13);border-radius:50%;
+ box-shadow:0 0 0 35px rgba(74,197,255,.025),0 0 0 75px rgba(74,197,255,.02);
+ pointer-events:none;z-index:0
+}
+.wrap{max-width:1080px;margin:auto;padding:34px 20px 64px;position:relative;z-index:1}
+.hero{
+ display:flex;justify-content:space-between;gap:20px;align-items:center;
+ padding:28px 30px;margin-bottom:22px;border:1px solid rgba(102,198,255,.23);
+ border-radius:23px;background:linear-gradient(120deg,rgba(17,37,68,.9),rgba(20,20,53,.78));
+ box-shadow:var(--glow);position:relative;overflow:hidden
+}
+.hero:after{content:"";position:absolute;width:270px;height:270px;right:7%;top:-190px;border:1px solid rgba(101,213,255,.28);border-radius:50%;box-shadow:0 0 0 24px rgba(101,213,255,.035),0 0 0 52px rgba(101,213,255,.025)}
+.eyebrow{color:var(--blue);font-size:.76rem;font-weight:850;letter-spacing:.2em;text-transform:uppercase}
+.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.08;margin:9px 0 10px;letter-spacing:-.045em;background:linear-gradient(90deg,#fff,#8be5ff 55%,#a99aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin:0}
+.pill{border:1px solid rgba(101,213,255,.35);background:rgba(25,75,112,.35);color:#c9f3ff;padding:10px 15px;border-radius:999px;font-size:.84rem;white-space:nowrap;box-shadow:inset 0 0 18px rgba(101,213,255,.07)}
+.toolbar,.stats,.question,.result{
+ background:var(--panel);border:1px solid var(--line);border-radius:18px;
+ box-shadow:0 12px 38px rgba(0,0,0,.17);backdrop-filter:blur(16px)
+}
+.toolbar{padding:18px;display:flex;gap:13px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
+.field{flex:1;min-width:210px}
+.field label{display:block;color:#b3c4df;font-size:.83rem;font-weight:650;margin:0 0 7px}
+select{width:100%;background:#111d35;color:var(--text);border:1px solid #344a70;border-radius:11px;padding:12px;font:inherit;outline:none}
+select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(101,213,255,.12)}
+button{border:1px solid transparent;border-radius:11px;padding:11px 17px;font:750 .92rem system-ui;cursor:pointer;transition:transform .18s,box-shadow .18s,filter .18s}
+button:hover{filter:brightness(1.12);transform:translateY(-2px)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.primary{background:linear-gradient(100deg,#55cfff,#8c9bff);color:#071426;box-shadow:0 5px 22px rgba(81,179,255,.22)}
+.secondary{background:rgba(38,57,91,.78);color:var(--text);border-color:#40577e}
+.success{background:linear-gradient(100deg,#36d9a3,#7af0c7);color:#052216}
+.danger{background:#49283a;color:#ffdce6;border-color:#82445e}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;margin-bottom:17px}
+.stat{text-align:center;padding:7px 4px;position:relative}
+.stat+ .stat{border-left:1px solid var(--line)}
+.stat strong{display:block;font-size:1.55rem;letter-spacing:-.03em;color:#eaf7ff}
+.stat span{font-size:.78rem;color:var(--muted);letter-spacing:.04em}
+.progress-row{display:flex;justify-content:space-between;color:var(--muted);font-size:.84rem;margin:0 3px 8px}
+.progress{height:9px;background:#17233a;border:1px solid rgba(111,151,219,.12);border-radius:99px;overflow:hidden;margin-bottom:19px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#39cfff,#8a8bff,#43e5b4);box-shadow:0 0 16px rgba(69,202,255,.5);transition:width .25s}
+.question{padding:21px;margin:13px 0;position:relative;overflow:hidden}
+.question:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:4px;background:linear-gradient(#52d8ff,#8f8aff);opacity:.8}
+.qtop{display:flex;justify-content:space-between;gap:12px;color:#91a8ca;font-size:.77rem;font-weight:750;letter-spacing:.08em;margin-bottom:10px}
+.qtext{font-weight:720;font-size:1.04rem;line-height:1.5;margin-bottom:15px;color:#f2f7ff}
+.options{display:grid;gap:9px}
+.option{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;background:rgba(22,37,65,.78);border:1px solid rgba(111,151,219,.2);border-radius:12px;cursor:pointer;transition:.16s}
+.option:hover{border-color:rgba(101,213,255,.7);background:rgba(32,61,94,.8);transform:translateX(2px)}
+.option input{accent-color:var(--blue);margin-top:6px;flex:0 0 auto}
+.option.selected{border-color:var(--blue);background:rgba(30,75,111,.65);box-shadow:inset 0 0 0 1px rgba(101,213,255,.1)}
+.option.correct{border-color:var(--green);background:rgba(20,76,63,.56)}
+.option.wrong{border-color:var(--red);background:rgba(91,35,58,.5)}
+.letter{font-weight:850;color:#8edfff;min-width:19px}
+.feedback{margin-top:12px;font-size:.9rem;color:var(--muted)}
+.feedback.good{color:var(--green)}.feedback.bad{color:#ff9cae}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:19px 0}
+.actions .left,.actions .right{display:flex;gap:9px;flex-wrap:wrap}
+.result{padding:23px;margin:19px 0;border-color:rgba(101,213,255,.3)}
+.result h2{margin:0 0 10px}
+.scoreline{font-size:1.15rem;margin:8px 0}
+.scoreline strong{font-size:2.2rem;color:var(--green);text-shadow:0 0 20px rgba(66,230,177,.2)}
+.review-title{margin:28px 0 10px}
+.wrong-card{border:1px solid rgba(255,113,142,.38);background:rgba(63,31,49,.66);border-radius:13px;padding:15px;margin:10px 0}
+.wrong-card .qtext{margin:0 0 10px}
+.answerline{font-size:.9rem;margin:5px 0}
+.correct-text{color:#72e0b1}.wrong-text{color:#ff9cae}
+.hidden{display:none!important}
+.empty{color:var(--muted);padding:18px;text-align:center}
+.footer{color:#788ba9;text-align:center;font-size:.81rem;margin-top:32px}
+@media(max-width:620px){
+ .wrap{padding:18px 13px 42px}.hero{display:block;padding:23px 19px}.pill{display:inline-block;margin-top:16px}
+ .stats{gap:3px;padding:9px}.stat strong{font-size:1.25rem}.stat span{font-size:.72rem}
+ .question{padding:17px 14px 17px 18px}.toolbar{align-items:stretch}.toolbar button{width:100%}
+ .actions{display:grid}.actions .left,.actions .right{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div><div class="eyebrow">STUDYHUB · REQUIREMENTS ENGINEERING</div><h1>Requirements Engineering Quiz</h1><p>Bộ câu hỏi ôn tập Requirements Engineering. Chọn đáp án, nộp bài và xem lại lỗi sai.</p></div>
+ <div class="pill">8 câu hỏi · 1 chủ đề</div>
+</header>
+<section class="toolbar">
+ <div class="field"><label for="examSelect">Chọn bộ đề</label><select id="examSelect">
+  <option value="0">Requirements Engineering (8 câu)</option>
+ </select></div>
+ <button class="secondary" id="resetBtn">Làm lại đề</button>
+</section>
+<section class="stats">
+ <div class="stat"><strong id="answeredStat">0/8</strong><span>Đã trả lời</span></div>
+ <div class="stat"><strong id="correctStat">—</strong><span>Số câu đúng</span></div>
+ <div class="stat"><strong id="scoreStat">—</strong><span>Điểm / 10</span></div>
+</section>
+<div class="progress-row"><span>Tiến độ làm bài</span><span id="progressText">0%</span></div>
+<div class="progress"><div class="bar" id="progressBar"></div></div>
+<main id="quiz"></main>
+<div class="actions" id="mainActions">
+ <div class="left"><button class="secondary" id="clearBtn">Bỏ chọn đáp án</button></div>
+ <div class="right"><button class="primary" id="submitBtn">Nộp bài & chấm điểm</button></div>
+</div>
+<section id="result" class="result hidden" aria-live="polite"></section>
+<div class="actions hidden" id="reviewActions">
+ <div class="left"><button class="danger" id="retryWrongBtn">Làm lại câu sai</button></div>
+ <div class="right"><button class="secondary" id="backTopBtn">Lên đầu trang</button></div>
+</div>
+<footer class="footer">Đáp án đúng chỉ xuất hiện sau khi nhấn “Nộp bài & chấm điểm”. Dữ liệu bài làm được giữ trong phiên trình duyệt hiện tại.</footer>
+</div>
+<script>
+const exams = [
+{title:"Bộ đề 4 – Requirements Engineering",questions:[
+["Functional Requirements describe:",["What the system must do","How fast the system must run","Legal constraints","UI design only"],0],
+["A good requirement must be:",["Written only","Difficult to understand","Clear and easy to test","Optional"],2],
+["Who is mainly responsible for defining and approving the project vision and scope?",["Project Sponsor","Software Developer","Software Tester","End User"],0],
+["What do Functional Requirements describe?",["Legal rules that the system must follow.","How fast the system must work.","The appearance of the user interface.","What the system must do."],3],
+["Direct observation helps because:",["Stakeholders always lie","It reveals real workflows","It speeds up coding","It avoids interviews"],1],
+["If requirements are not written down clearly:",["Developers always understand correctly","Software may be built incorrectly","Project speed increases","Nothing happens"],1],
+["What do Functional Requirements describe?",["Legal rules that the system must follow.","How fast the system must work.","The appearance of the user interface.","What the system must do."],3],
+["Which diagram best shows message flow between objects?",["Activity diagram","Sequence diagram","Context diagram","Use case diagram"],1]
+]}
+];
+
+const letters=["A","B","C","D"];
+let examIndex=0, answers=[], submitted=false, wrongOnly=false;
+const $=id=>document.getElementById(id);
+function initExam(index){
+ examIndex=index;answers=Array(exams[index].questions.length).fill(null);submitted=false;wrongOnly=false;
+ $("examSelect").value=String(index);$("result").classList.add("hidden");$("reviewActions").classList.add("hidden");$("mainActions").classList.remove("hidden");
+ render();updateStats();window.scrollTo({top:0,behavior:"smooth"});
+}
+function render(){
+ const qs=exams[examIndex].questions;
+ const indices=wrongOnly?qs.map((q,i)=>i).filter(i=>answers[i]!==null && answers[i]!==qs[i][2]):qs.map((q,i)=>i);
+ $("quiz").innerHTML="";
+ if(wrongOnly && indices.length===0){$("quiz").innerHTML='<div class="empty">Không có câu sai để làm lại. Rất tốt!</div>';return;}
+ indices.forEach(i=>{
+  const q=qs[i],card=document.createElement("section");card.className="question";card.id="q"+i;
+  const chosen=answers[i];
+  let opts=q[1].map((opt,j)=>{
+   let cls="option"+(chosen===j?" selected":"");
+   if(submitted && j===q[2])cls+=" correct";
+   if(submitted && chosen===j && chosen!==q[2])cls+=" wrong";
+   return `<label class="${cls}"><input type="radio" name="q${i}" value="${j}" ${chosen===j?"checked":""} ${submitted?"disabled":""}><span class="letter">${letters[j]}.</span><span>${escapeHtml(opt)}</span></label>`;
+  }).join("");
+  let feedback="";
+  if(submitted)feedback=chosen===q[2]?'<div class="feedback good">✓ Chính xác!</div>':`<div class="feedback bad">✗ Đáp án đúng: <b>${letters[q[2]]}. ${escapeHtml(q[1][q[2]])}</b></div>`;
+  card.innerHTML=`<div class="qtop"><span>QUESTION ${i+1} / ${qs.length}</span><span>${chosen===null?"Chưa trả lời":"Đã chọn "+letters[chosen]}</span></div><div class="qtext">${escapeHtml(q[0])}</div><div class="options">${opts}</div>${feedback}`;
+  card.querySelectorAll("input").forEach(input=>input.addEventListener("change",()=>{answers[i]=Number(input.value);render();updateStats();}));
+  $("quiz").appendChild(card);
+ });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function updateStats(){
+ const done=answers.filter(x=>x!==null).length;
+ $("answeredStat").textContent=done+"/"+exams[examIndex].questions.length;
+ $("progressText").textContent=Math.round(done/exams[examIndex].questions.length*100)+"%";
+ $("progressBar").style.width=(done/exams[examIndex].questions.length*100)+"%";
+ if(submitted){const correct=answers.filter((a,i)=>a===exams[examIndex].questions[i][2]).length;$("correctStat").textContent=correct+"/"+exams[examIndex].questions.length;$("scoreStat").textContent=(correct/exams[examIndex].questions.length*10).toFixed(1)+"/10";}
+ else{$("correctStat").textContent="—";$("scoreStat").textContent="—";}
+}
+function submit(){
+ if(submitted)return;
+ const unanswered=answers.filter(a=>a===null).length;
+ if(unanswered && !confirm(`Bạn còn ${unanswered} câu chưa trả lời. Vẫn nộp bài?`))return;
+ submitted=true;wrongOnly=false;render();updateStats();showResult();
+ $("mainActions").classList.add("hidden");$("reviewActions").classList.remove("hidden");
+}
+function showResult(){
+ const qs=exams[examIndex].questions,correct=answers.filter((a,i)=>a===qs[i][2]).length;
+ const wrong=qs.map((q,i)=>({q,i})).filter(x=>answers[x.i]!==x.q[2]);
+ let html=`<h2>Kết quả – ${exams[examIndex].title}</h2><div class="scoreline"><strong>${correct}/${qs.length}</strong> câu đúng · ${(correct/qs.length*10).toFixed(1)}/10 điểm</div><p style="color:var(--muted);margin:5px 0 16px">Sai: ${wrong.length} câu · Chưa trả lời: ${answers.filter(a=>a===null).length} câu</p>`;
+ if(wrong.length){html+='<h3 class="review-title">Các câu cần xem lại</h3>'+wrong.map(({q,i})=>`<div class="wrong-card"><div class="qtop"><span>CÂU ${i+1}</span><span class="wrong-text">${answers[i]===null?"Chưa trả lời":"Bạn chọn "+letters[answers[i]]}</span></div><div class="qtext">${escapeHtml(q[0])}</div><div class="answerline wrong-text">Bạn chọn: ${answers[i]===null?"Chưa chọn":letters[answers[i]]+". "+escapeHtml(q[1][answers[i]])}</div><div class="answerline correct-text">Đáp án đúng: <b>${letters[q[2]]}. ${escapeHtml(q[1][q[2]])}</b></div></div>`).join("");}
+ else html+='<div class="empty">Xuất sắc! Bạn đã trả lời đúng tất cả câu hỏi.</div>';
+ $("result").innerHTML=html;$("result").classList.remove("hidden");
+}
+$("examSelect").addEventListener("change",e=>initExam(Number(e.target.value)));
+$("resetBtn").addEventListener("click",()=>{if(confirm("Làm lại toàn bộ bộ đề này?"))initExam(examIndex);});
+$("submitBtn").addEventListener("click",submit);
+$("clearBtn").addEventListener("click",()=>{if(!submitted){answers=answers.map(()=>null);render();updateStats();}});
+$("retryWrongBtn").addEventListener("click",()=>{
+ const qs=exams[examIndex].questions;answers=answers.map((a,i)=>a===qs[i][2]?a:null);
+ submitted=false;wrongOnly=true;$("result").classList.add("hidden");$("reviewActions").classList.add("hidden");$("mainActions").classList.remove("hidden");
+ render();updateStats();window.scrollTo({top:0,behavior:"smooth"});
+});
+$("backTopBtn").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+initExam(0);
+</script>
+</body>
+</html>
